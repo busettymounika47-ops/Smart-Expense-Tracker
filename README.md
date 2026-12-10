@@ -166,6 +166,44 @@ python app.py
 
 ```
 
+📸 Project Screenshots
+
+
+
+1\. Login Page
+
+!\[Login Page](screenshots/login.png)
+
+
+
+2\. Registration Page
+
+!\[Registration Page](screenshots/register.png)
+
+
+
+3\. Dashboard
+
+!\[Dashboard](screenshots/Dashboard.png)
+
+
+
+4\. Add Transaction
+
+!\[Add Transaction](screenshots/add-transaction.png)
+
+
+
+5\. Transactions
+
+!\[Transactions](screenshots/transactions.png)
+
+
+
+6\. Profile
+
+!\[Profile](screenshots/profile.png)
+
 
 
 🎯 Project Objective
