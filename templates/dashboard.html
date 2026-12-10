@@ -1,0 +1,292 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Expense Tracker | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>💰 Smart Expense Tracker</h2>
+
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('add_transaction') }}">Add Transaction</a>
+            <a href="{{ url_for('transactions') }}">History</a>
+            <a href="{{ url_for('recurring_transactions') }}">Recurring Transactions</a>
+            <a href="{{ url_for('profile') }}">My Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h1>Welcome, {{ name }}! 👋</h1>
+            <p>Manage your income and expenses in one place.</p>
+        </section>
+
+        <h2 class="section-title">Financial Overview</h2>
+
+        <section class="cards">
+
+            <div class="card income">
+                <h3>💚 Total Income</h3>
+                <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+            </div>
+
+            <div class="card expense">
+                <h3>❤️ Total Expenses</h3>
+                <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+            </div>
+
+            <div class="card balance">
+                <h3>💙 Available Balance</h3>
+                <h2>₹{{ "%.2f"|format(balance) }}</h2>
+            </div>
+
+        </section>
+
+        <section class="budget-section">
+
+    <h2 class="section-title">Monthly Budget Management</h2>
+
+    <div class="budget-card">
+
+        <h3>Set Your Monthly Budget</h3>
+
+        <form method="POST" action="{{ url_for('set_budget') }}">
+            <input
+                type="number"
+                name="budget_amount"
+                min="0.01"
+                step="0.01"
+                placeholder="Enter monthly budget (₹)"
+                required
+            >
+
+            <button type="submit" class="button">
+                Save Budget
+            </button>
+        </form>
+
+        <div class="budget-details">
+            <p>Monthly Budget:
+                <strong>₹{{ "%.2f"|format(monthly_budget) }}</strong>
+            </p>
+
+            <p>Current Month Expenses:
+                <strong>₹{{ "%.2f"|format(current_month_expenses) }}</strong>
+            </p>
+
+            <p>Remaining Budget:
+                <strong>₹{{ "%.2f"|format(remaining_budget) }}</strong>
+            </p>
+
+            <p>Budget Used:
+                <strong>{{ budget_percentage }}%</strong>
+            </p>
+        </div>
+
+        {% if monthly_budget > 0 %}
+        <div class="progress-container">
+            <div class="progress-bar
+                {% if budget_percentage >= 100 %}over-budget
+                {% elif budget_percentage >= 80 %}warning-budget
+                {% endif %}"
+                style="width: {{ [budget_percentage, 100]|min }}%;">
+            </div>
+        </div>
+        {% endif %}
+
+        <p class="budget-alert
+            {% if monthly_budget > 0 and budget_percentage >= 100 %}alert-danger
+            {% elif monthly_budget > 0 and budget_percentage >= 80 %}alert-warning
+            {% else %}alert-success
+            {% endif %}">
+            {{ budget_alert }}
+        </p>
+
+    </div>
+
+</section>
+<section class="charts-section">
+
+            <h2 class="section-title">Financial Analytics</h2>
+
+            <div class="charts-grid">
+
+                <div class="chart-card">
+                    <h3>Income vs Expenses</h3>
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Monthly Expense Analysis</h3>
+                    <canvas id="monthlyExpenseChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="charts-section">
+            <h2 class="section-title">Category-wise Expense Analysis</h2>
+
+            <div class="chart-card">
+                <h3>Expenses by Category - Current Month</h3>
+                <canvas id="categoryExpenseChart"></canvas>
+
+                {% if not category_labels %}
+                    <p>No category expenses available this month.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <div class="actions">
+    <a href="{{ url_for('download_monthly_report') }}" class="btn">
+        📄 Download Monthly Report (PDF)
+    </a>
+</div>
+<div class="actions">
+    <a href="{{ url_for('export_transactions_excel') }}" class="btn">
+        📊 Export Transactions to Excel
+    </a>
+</div>
+<section class="actions">
+            <h2>Manage Your Transactions</h2>
+
+            <a class="button"
+               href="{{ url_for('add_transaction') }}">
+               + Add Income / Expense
+            </a>
+
+            <a class="button history-button"
+               href="{{ url_for('transactions') }}">
+               View Transaction History
+            </a>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Smart Expense Tracker | Manage Money Smartly</p>
+    </footer>
+
+    <script>
+
+        // Income vs Expenses Pie Chart
+
+        const income = Number({{ chart_income|tojson }});
+        const expenses = Number({{ chart_expenses|tojson }});
+
+        const pieCanvas = document.getElementById("incomeExpenseChart");
+
+        if (income === 0 && expenses === 0) {
+            pieCanvas.parentElement.insertAdjacentHTML(
+                "beforeend",
+                "<p>No transaction data available yet.</p>"
+            );
+        } else {
+            new Chart(pieCanvas, {
+                type: "pie",
+                data: {
+                    labels: ["Income", "Expenses"],
+                    datasets: [{
+                        data: [income, expenses],
+                        backgroundColor: ["#16a34a", "#dc2626"],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            });
+        }
+
+        // Monthly Expense Bar Chart
+
+        const months = {{ months|tojson }};
+        const monthlyExpenses = {{ monthly_expenses|tojson }};
+
+        new Chart(document.getElementById("monthlyExpenseChart"), {
+            type: "bar",
+            data: {
+                labels: months,
+                datasets: [{
+                    label: "Monthly Expenses (₹)",
+                    data: monthlyExpenses,
+                    backgroundColor: "#2563eb",
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Category-wise Expense Chart
+
+        const categoryLabels = {{ category_labels|tojson }};
+        const categoryAmounts = {{ category_amounts|tojson }};
+
+        if (categoryLabels.length > 0) {
+            new Chart(document.getElementById("categoryExpenseChart"), {
+                type: "doughnut",
+                data: {
+                    labels: categoryLabels,
+                    datasets: [{
+                        label: "Expenses",
+                        data: categoryAmounts,
+                        backgroundColor: [
+                            "#2563eb",
+                            "#16a34a",
+                            "#f59e0b",
+                            "#dc2626",
+                            "#9333ea",
+                            "#0891b2",
+                            "#db2777",
+                            "#64748b"
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            });
+        }
+
+    </script>
+
+</body>
+</html>
+
+
+
+
+
+
+

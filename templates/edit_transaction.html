@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Transaction | Smart Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .edit-container {
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .edit-container label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: 600;
+        }
+
+        .edit-container input,
+        .edit-container select,
+        .edit-container textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .save-btn {
+            background: #2563eb;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 12px 22px;
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .flash-message {
+            background: #fee2e2;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>💰 Smart Expense Tracker</h2>
+
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('transactions') }}">History</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div class="edit-container">
+
+        <h1>✏️ Edit Transaction</h1>
+        <p>Update your income or expense details.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Transaction Type</label>
+
+            <select name="transaction_type" required>
+                <option value="Income"
+                    {% if transaction.transaction_type == 'Income' %}selected{% endif %}>
+                    Income
+                </option>
+
+                <option value="Expense"
+                    {% if transaction.transaction_type == 'Expense' %}selected{% endif %}>
+                    Expense
+                </option>
+            </select>
+
+            <label>Category</label>
+
+            <select name="category" required>
+                {% for cat in ['Salary', 'Food', 'Travel', 'Shopping', 'Education', 'Bills', 'Health', 'Other'] %}
+                <option value="{{ cat }}"
+                    {% if transaction.category == cat %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Amount (₹)</label>
+
+            <input type="number"
+                   name="amount"
+                   min="0.01"
+                   step="0.01"
+                   value="{{ transaction.amount }}"
+                   required>
+
+            <label>Description</label>
+
+            <textarea name="description"
+                      rows="3">{{ transaction.description or '' }}</textarea>
+
+            <label>Date</label>
+
+            <input type="date"
+                   name="date"
+                   value="{{ transaction.date }}"
+                   required>
+
+            <button type="submit" class="save-btn">
+                💾 Save Changes
+            </button>
+
+            <a href="{{ url_for('transactions') }}" class="cancel-btn">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

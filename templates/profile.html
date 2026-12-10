@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Smart Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .profile-wrapper {
+            max-width: 850px;
+            margin: 35px auto;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .profile-card h2 {
+            margin-bottom: 20px;
+        }
+
+        .profile-card label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: 600;
+        }
+
+        .profile-card input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .profile-card button {
+            margin-top: 18px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+        }
+
+        .flash-message {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>💰 Smart Expense Tracker</h2>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('transactions') }}">History</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<main class="container profile-wrapper">
+
+    <a class="back-link" href="{{ url_for('dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
+    <h1>👤 My Profile</h1>
+    <p>View and manage your account details.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="profile-card">
+        <h2>Personal Information</h2>
+
+        <p><strong>User ID:</strong> {{ user.id }}</p>
+
+        <form method="POST">
+            <input type="hidden" name="action" value="update_profile">
+
+            <label>Full Name</label>
+            <input type="text" name="name"
+                   value="{{ user.name }}" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   value="{{ user.email }}" required>
+
+            <button type="submit">Update Profile</button>
+        </form>
+    </section>
+
+    <section class="profile-card">
+        <h2>🔐 Change Password</h2>
+
+        <form method="POST">
+            <input type="hidden" name="action" value="change_password">
+
+            <label>Current Password</label>
+            <input type="password" name="old_password" required>
+
+            <label>New Password</label>
+            <input type="password" name="new_password"
+                   minlength="8" required>
+
+            <label>Confirm New Password</label>
+            <input type="password" name="confirm_password"
+                   minlength="8" required>
+
+            <button type="submit">Change Password</button>
+        </form>
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Recurring Transactions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .recurring-container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+        .recurring-form, .recurring-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+        .recurring-form input,
+        .recurring-form select,
+        .recurring-form textarea {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .recurring-form button, .status-button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+        }
+        .recurring-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .paused { color: #dc2626; font-weight: bold; }
+        .active { color: #16a34a; font-weight: bold; }
+        .flash-message { color: #166534; margin-bottom: 15px; }
+        .back-link { display: inline-block; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="recurring-container">
+
+    <a class="back-link" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+    <h1>Recurring Transactions</h1>
+    <p>Manage your daily, weekly, monthly and yearly transactions.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="recurring-form">
+        <h2>Add Recurring Transaction</h2>
+
+        <form method="POST">
+
+            <label>Transaction Type</label>
+            <select name="transaction_type" required>
+                <option value="">Select Type</option>
+                <option value="Income">Income</option>
+                <option value="Expense">Expense</option>
+            </select>
+
+            <label>Category</label>
+            <select name="category" required>
+                <option value="">Select Category</option>
+                {% for category in ["Salary", "Food", "Travel", "Shopping", "Education", "Bills", "Health", "Other"] %}
+                    <option value="{{ category }}">{{ category }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Amount (₹)</label>
+            <input type="number" name="amount" min="0.01" step="0.01" required>
+
+            <label>Description</label>
+            <textarea name="description" placeholder="Example: Monthly Hostel Fee"></textarea>
+
+            <label>Frequency</label>
+            <select name="frequency" required>
+                <option value="">Select Frequency</option>
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Monthly">Monthly</option>
+                <option value="Yearly">Yearly</option>
+            </select>
+
+            <label>Start Date</label>
+            <input type="date" name="start_date" required>
+
+            <label>End Date (Optional)</label>
+            <input type="date" name="end_date">
+
+            <button type="submit">Add Recurring Transaction</button>
+        </form>
+    </div>
+
+    <h2>Your Recurring Transactions</h2>
+
+    {% if recurring_list %}
+        {% for item in recurring_list %}
+            <div class="recurring-card">
+                <div>
+                    <h3>{{ item["description"] or item["category"] }}</h3>
+                    <p>{{ item["transaction_type"] }} | {{ item["category"] }}</p>
+                    <p>Amount: ₹{{ "%.2f"|format(item["amount"]) }}</p>
+                    <p>Frequency: {{ item["frequency"] }}</p>
+                    <p>Next Due: {{ item["next_due_date"] }}</p>
+                    <p class="{{ 'active' if item['is_active'] else 'paused' }}">
+                        {{ "Active" if item["is_active"] else "Paused" }}
+                    </p>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('toggle_recurring', recurring_id=item['id']) }}">
+                    <button class="status-button" type="submit">
+                        {{ "Pause" if item["is_active"] else "Resume" }}
+                    </button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No recurring transactions added yet.</p>
+    {% endif %}
+
+</div>
+</body>
+</html>

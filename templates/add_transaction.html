@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Transaction | Smart Expense Tracker</title>
+</head>
+<body>
+
+    <h1>Add Transaction</h1>
+
+    <form method="POST" action="{{ url_for('add_transaction') }}">
+
+        <label>Transaction Type:</label>
+        <select name="transaction_type" required>
+            <option value="">Select Type</option>
+            <option value="Income">Income</option>
+            <option value="Expense">Expense</option>
+        </select>
+        <br><br>
+
+        <label>Category:</label>
+        <select name="category" required>
+            <option value="">Select Category</option>
+            <option value="Salary">Salary</option>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Education">Education</option>
+            <option value="Bills">Bills</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+        </select>
+        <br><br>
+
+        <label>Amount (₹):</label>
+        <input type="number" name="amount" min="0.01" step="0.01" required>
+        <br><br>
+
+        <label>Description:</label>
+        <input type="text" name="description" placeholder="Enter description">
+        <br><br>
+
+        <label>Date:</label>
+        <input type="date" name="date" required>
+        <br><br>
+
+        <button type="submit">Save Transaction</button>
+
+    </form>
+
+    <br>
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</body>
+</html>
